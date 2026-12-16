@@ -37,6 +37,8 @@ PACKAGE_CHECK_TYPES = {
 }
 
 MAX_REMEDIATION_LINKS = 20
+MAX_MARKDOWN_ROWS = 10
+MAX_MARKDOWN_EXAMPLES = 5
 
 # URI scheme-ish validation for url checks
 _SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*$")
@@ -932,6 +934,15 @@ def check_regex(
 # ---------------- Markdown writer (deterministic order) ----------------
 
 
+def _row_preview(label: str, rows: list[int], count: int | None = None) -> str:
+    total = len(rows) if count is None else count
+    shown = rows[:MAX_MARKDOWN_ROWS]
+    line = f"{label} rows {shown} (count={total})"
+    if total > len(shown):
+        line += f" _Showing first {len(shown)} rows; see --report-json for all rows._"
+    return line
+
+
 def write_markdown(report: dict[str, Any]) -> str:
     eng = report.get("engine", {}) or {}
     att = report.get("attestation", {})
@@ -1011,8 +1022,10 @@ def write_markdown(report: dict[str, Any]) -> str:
 
                 if matches:
                     out.append("Matches:")
-                    for match in matches:
+                    for match in matches[:MAX_PACKAGE_MATCHES]:
                         out.append(f"- `{match}`")
+                    if match_count > MAX_PACKAGE_MATCHES:
+                        out.append(f"_Showing first {MAX_PACKAGE_MATCHES} matches._")
 
             if rr.get("type") == "referenced_artifacts":
                 reference_count = ev.get("reference_count", 0)
@@ -1023,27 +1036,36 @@ def write_markdown(report: dict[str, Any]) -> str:
                 out.append(f"Missing references: {missing_count}")
 
                 if missing:
+                    out.append(f"Affected rows: {len({item['row'] for item in missing})}")
                     out.append("Missing artifacts:")
-                    for item in missing:
-                        out.append(
-                            f"- Row {item.get('row')}, `{item.get('column')}`"
-                        )
-                        out.append(
-                            f"  - Reference: `{item.get('reference')}`"
-                        )
-                        out.append(
-                            f"  - Resolved: `{item.get('resolved')}`"
-                        )
+                    for item in missing[:MAX_MARKDOWN_EXAMPLES]:
+                        out.append(f"- Row {item.get('row')}, `{item.get('column')}`")
+                        out.append(f"  - Reference: `{item.get('reference')}`")
+                        out.append(f"  - Resolved: `{item.get('resolved')}`")
+                    if missing_count > MAX_MARKDOWN_EXAMPLES:
+                        out.append(f"_Showing first {MAX_MARKDOWN_EXAMPLES} missing artifacts._")
 
             if "duplicates" in ev:
-                for d in ev["duplicates"]:
-                    out.append(f"Duplicates at rows {d.get('rows', [])}")
-            if "out_of_set" in ev:
-                o = ev["out_of_set"]
-                out.append(f"Out of set rows {o.get('rows', [])} (count={o.get('count', 0)})")
-            if "out_of_bounds" in ev:
-                o = ev["out_of_bounds"]
-                out.append(f"Out of bounds rows {o.get('rows', [])} (count={o.get('count', 0)})")
+                groups = ev["duplicates"]
+                rows = (
+                    groups[0].get("rows", [])
+                    if len(groups) == 1
+                    else sorted({row for group in groups for row in group.get("rows", [])})
+                )
+                out.append(_row_preview("Duplicates at", rows, ev.get("count")))
+            for key, label in (("out_of_set", "Out of set"), ("out_of_bounds", "Out of bounds")):
+                if key in ev:
+                    finding = ev[key]
+                    out.append(_row_preview(label, finding.get("rows", []), finding.get("count")))
+            if "nullish" in ev:
+                # Required counts cells, but one record can fail in several columns.
+                columns = ev["nullish"]["rows_by_column"]
+                affected = sorted({row for indices in columns.values() for row in indices})
+                out.append(_row_preview("Missing required values at", affected))
+            if "invalid_url_rows" in ev:
+                out.append(_row_preview("Invalid URL at", ev["invalid_url_rows"]))
+            if "empty_or_whitespace_rows" in ev:
+                out.append(_row_preview("Empty or whitespace at", ev["empty_or_whitespace_rows"]))
             if ev.get("normalized") is True:
                 out.append("Normalized comparison applied.")
             if "error" in ev:
@@ -1071,11 +1093,11 @@ def write_markdown(report: dict[str, Any]) -> str:
                     # Put hint on its own line so it doesn't get lost
                     out.append(f"Tip: {ev['hint']}")
             if ev.get("regex") and ev.get("rows"):
-                out.append(
-                    f"Regex {ev.get('mode')} rows {ev.get('rows', [])} (count={ev.get('count', 0)})"
-                )
-                if ev.get("samples"):
-                    for s in ev["samples"][:5]:
-                        out.append(f"- Row {s.get('row')}: {s.get('value')}")
+                out.append(_row_preview(f"Regex {ev.get('mode')}", ev["rows"], ev.get("count")))
+                samples = ev.get("samples", [])
+                for sample in samples[:MAX_MARKDOWN_EXAMPLES]:
+                    out.append(f"- Row {sample.get('row')}: {sample.get('value')}")
+                if len(samples) > MAX_MARKDOWN_EXAMPLES:
+                    out.append(f"_Showing first {MAX_MARKDOWN_EXAMPLES} examples._")
         out.append("")
     return "\n".join(out)

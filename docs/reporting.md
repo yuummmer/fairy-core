@@ -243,3 +243,15 @@ When rules include remediation links, markdown reports render them as clickable 
 URLs starting with `www.` automatically get an `https://` prefix for proper markdown link rendering. Empty or missing remediation link values are skipped.
 
 **Link limit**: To keep markdown report files manageable, remediation links are limited to the first 20 links per rule. When a rule has more than 20 remediation links, only the first 20 are shown in the markdown report, with a message indicating the total count (e.g., "_Showing first 20 remediation links (of 45)._"). All links remain available in the JSON report.
+
+### Row evidence in `fairy validate`
+
+Use `--report-md report.md --report-json report.json` together to get a short
+review copy and the full validation evidence. Markdown lists up to 10 affected
+row numbers per finding, with the total in `count`. A required-field finding
+counts each row once even if several cells are missing. Missing artifacts show
+both the number of references and the number of affected rows.
+
+Markdown shows up to 5 regex examples or missing artifacts per rule and flags
+shortened lists. These display limits do not change the row lists in JSON or
+the PASS, WARN and FAIL totals.
