@@ -419,6 +419,17 @@ def _status_from_severity(sev: str) -> str:
     return "FAIL" if (sev or "fail") == "fail" else "WARN"
 
 
+def _markdown_identifier(value: str) -> str:
+    """Keep each CSV identifier on one Markdown line, even with embedded backticks."""
+    text = str(value).replace("\r", r"\r").replace("\n", r"\n")
+    if not text:
+        return "_(empty)_"
+    if "`" not in text:
+        return f"`{text}`"
+    fence = "`" * (1 + max(map(len, re.findall(r"`+", text))))
+    return f"{fence} {text} {fence}"
+
+
 def _href(url: str) -> str:
     """Make URLs clickable in Markdown/HTML without mutating stored raw data."""
     u = (url or "").strip()
@@ -994,6 +1005,21 @@ def write_markdown(report: dict[str, Any]) -> str:
                         f"_Showing first {max_links} remediation links (of {len(rem['links'])})._"
                     )
 
+                out.append("")
+
+            if rr.get("type") == "foreign_key" and ev.get("missing_values"):
+                for label, key in (("Source", "from"), ("Target", "to")):
+                    field = ev[key]
+                    name = f"{field['table']}.{field['field']}"
+                    out.append(f"- {label}: {_markdown_identifier(name)}")
+
+                # The JSON evidence itself holds only a sample of the missing values.
+                total = ev["missing_count_estimate"]
+                shown = ev["missing_values"][:5]
+                out.extend([f"- Estimated missing count: {total}", "", "Missing values:"])
+                out.extend(f"- {_markdown_identifier(value)}" for value in shown)
+                if total > len(shown):
+                    out.append(f"\n_Showing first {len(shown)} of {total} missing values._")
                 out.append("")
 
             if rr.get("type") == "files_present":
