@@ -231,6 +231,13 @@ FAIRy also generates a `manifest.json` file alongside the preflight report. The 
 
 The CLI also generates human-readable Markdown reports alongside JSON. See the `--out` option in `fairy preflight --help`.
 
+### Foreign keys in `fairy validate`
+
+For a missing foreign key, Markdown shows the source and target fields (for example,
+`orders.customer_id` and `customers.id`), the estimated number of distinct missing
+values and up to five examples. A note indicates when the list is truncated.
+The JSON report retains its existing sample of up to 50 missing values.
+
 ### Remediation links in markdown
 
 When rules include remediation links, markdown reports render them as clickable links:
