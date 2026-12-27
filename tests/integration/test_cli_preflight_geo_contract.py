@@ -8,9 +8,7 @@ from pathlib import Path
 def run_cli(args: list[str]) -> subprocess.CompletedProcess:
     """Run the fairy CLI command and return the CompletedProcess."""
     return subprocess.run(
-        [sys.executable, "-m", "fairy.cli", *args],
-        capture_output=True,
-        text=True
+        [sys.executable, "-m", "fairy.cli", *args], capture_output=True, text=True
     )
 
 

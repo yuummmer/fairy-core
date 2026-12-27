@@ -4,6 +4,7 @@
 **Date**: 2025-09-XX
 **Deciders**: Project maintainers
 **Tags**: architecture, validation, extensibility
+**Last amended**: 2026-12-26
 
 ## Context
 
@@ -43,7 +44,7 @@ This separation provides several key benefits:
 3. **Accessibility**: Data stewards and curators can create or modify rulepacks without Python knowledge
 4. **Reusability**: The same runner engine validates against any rulepack, reducing code duplication
 5. **Testability**: Rulepacks can be tested independently, and the runner can be tested with fixture rulepacks
-6. **Licensing flexibility**: Rulepacks are licensed CC0 (public domain) while the runner is AGPL, allowing rulepacks to be freely shared and modified
+6. **Licensing flexibility**: Rulepacks and the runner are licensed independently, allowing rulepacks to be freely shared, modified and maintained separately from the validation engine. See the licensing amendment below.
 
 The alternative of hardcoding validation logic for each repository would require code changes for every rule update, making the system less flexible and harder to maintain.
 
@@ -126,3 +127,22 @@ The alternative of hardcoding validation logic for each repository would require
 - The runner is in `src/fairy/validation/rulepack_runner.py` and implements the core validation loop
 - There is ongoing work to unify the two runner implementations (`rulepack_runner.py` and `validator.py`) to reduce duplication
 - Example rulepacks: `demos/rulepacks/penguins.yml`, `tests/fixtures/art-collections/rulepack.yaml`
+
+## Amendment — Core licensing transition (2026-12-26)
+
+The original licensing model established by this ADR used AGPL-3.0-only for the runner and CC0-1.0 for rulepacks.
+
+FAIRy-core is transitioning to Apache-2.0 for the core engine while retaining CC0-1.0 for rulepacks.
+
+The revised licensing approach is intended to:
+
+- Reduce licensing friction for scientific and institutional adoption.
+- Facilitate integration with heterogeneous software ecosystems.
+- Encourage broader collaboration and reuse.
+- Support the project's evolving open-source strategy.
+
+This amendment changes the licensing model but does not change the architectural separation between declarative rulepacks and the imperative validation engine.
+
+Previously released versions retain their original licensing terms.
+
+See [LICENSES.md](../LICENSES.md) for the current repository licensing structure.

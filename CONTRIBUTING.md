@@ -149,10 +149,26 @@ for details on how to get involved.
 
 By contributing to this repository, you agree that:
 
-- Contributions to the core engine code (e.g. files under `src/fairy/**`) are licensed under the project’s main license, **AGPL-3.0-only**.
-- Contributions to example/kata rulepacks in this repo (e.g. `rulepacks/examples/**`) are licensed under **CC0-1.0**.
+- Contributions to the core engine code (e.g. files under `src/fairy/**`, excluding rulepacks) are licensed under **Apache-2.0**.
+- Contributions to rulepacks are licensed under **CC0-1.0**.
 - Contributions to samples and test fixtures (e.g. under `samples/**` or `tests/fixtures/**`) are licensed under **CC BY-4.0**.
 
-If you are contributing code or content copied or adapted from another project, please make sure its license is compatible with the relevant FAIRy license and include attribution where needed.
+See [LICENSES.md](./LICENSES.md) for the repository's licensing structure.
 
-Note: We may introduce a Contributor License Agreement (CLA) later. If that happens, this document will be updated.
+If you are contributing code or content copied or adapted from another project, please ensure that its license is compatible with the applicable FAIRy license and include any required attribution.
+
+### Developer Certificate of Origin (DCO)
+
+FAIRy-core uses the [Developer Certificate of Origin (DCO), version 1.1](https://developercertificate.org/).
+
+All new contribution commits must be signed off by their authors. By signing off, contributors certify that they have the right to submit their contributions under the applicable project license.
+
+To sign off a commit, use:
+
+```bash
+git commit -s -m "Description of your changes"
+```
+
+This adds a `Signed-off-by` trailer to your commit message using your configured Git name and email address.
+
+The DCO is not a copyright assignment or Contributor License Agreement (CLA). Contributors retain ownership of their contributions.
