@@ -474,14 +474,14 @@ def test_referenced_artifacts_reports_missing_pwd_reference(tmp_path: Path):
         }
     ]
 
+
 def test_referenced_artifacts_markdown_includes_missing_reference_details(tmp_path: Path):
     reads = tmp_path / "pe-64"
     reads.mkdir()
 
     manifest = tmp_path / "manifest.tsv"
     manifest.write_text(
-        "sample-id\tforward-path\n"
-        "sample2\t$PWD/pe-64/s2-r2.fastq.gz\n",
+        "sample-id\tforward-path\n" "sample2\t$PWD/pe-64/s2-r2.fastq.gz\n",
         encoding="utf-8",
     )
 

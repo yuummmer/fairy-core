@@ -9,7 +9,7 @@ description = "FAIRy — local-first, rules-based validator/fixer for research d
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Jennifer Slotnick" }]
-license = { text = "AGPL-3.0-only" }
+license = { text = "Apache-2.0" }
 dependencies = [
   "pandas>=2.1",
   "pyyaml>=6.0",
@@ -34,6 +34,12 @@ Issues = "https://github.com/yuummmer/fairy-core/issues"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
+license-files = [
+  "LICENSE",
+  "LICENSES.md",
+  "NOTICE",
+  "THIRD_PARTY_LICENSES.md"
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
