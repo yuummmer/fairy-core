@@ -5,9 +5,8 @@ import sys
 
 def _run(*args):
     return subprocess.run(
-        [sys.executable, "-m", "fairy.cli", *args],
-        text=True,
-        capture_output=True)
+        [sys.executable, "-m", "fairy.cli", *args], text=True, capture_output=True
+    )
 
 
 def test_fk_pass(tmp_path):

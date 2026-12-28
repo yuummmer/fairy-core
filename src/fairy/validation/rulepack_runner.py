@@ -1,7 +1,6 @@
 # src/fairy/validate/rulepack_runner.py
 from __future__ import annotations
 
-import glob
 import importlib.metadata as md
 import re
 from fnmatch import fnmatch
@@ -11,6 +10,14 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import pandas as pd
+
+from .package_checks import (
+    MAX_PACKAGE_MATCHES as MAX_PACKAGE_MATCHES,
+)
+from .package_checks import (
+    check_files_present,
+    check_referenced_artifacts,
+)
 
 # Accept both names for the row-duplicates rule (+ foreign_key for multi-input)
 CHECK_TYPES = {
@@ -28,10 +35,10 @@ CHECK_TYPES = {
 
 PACKAGE_CHECK_TYPES = {
     "files_present",
+    "referenced_artifacts",
 }
 
 MAX_REMEDIATION_LINKS = 20
-MAX_PACKAGE_MATCHES = 20
 
 # URI scheme-ish validation for url checks
 _SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*$")
@@ -350,6 +357,25 @@ def run_rulepack(
                             min_count=r.get("min_count", 1),
                             severity=severity,
                         )
+                    elif rtype == "referenced_artifacts":
+                        resource = r.get("resource")
+
+                        if not resource:
+                            status, evidence = "FAIL", {
+                                "error": "config_missing_resource",
+                            }
+                        elif resource not in frames:
+                            status, evidence = "FAIL", {
+                                "error": "config_unknown_resource",
+                                "resource": resource,
+                            }
+                        else:
+                            status, evidence = check_referenced_artifacts(
+                                package_root,
+                                frames[resource],
+                                columns=r.get("columns"),
+                                severity=severity,
+                            )
                 except Exception as e:
                     status, evidence = "FAIL", {
                         "error": "runtime_error",
@@ -905,59 +931,6 @@ def check_regex(
     }
 
 
-def check_files_present(
-    package_root: Path,
-    *,
-    pattern: str | None = None,
-    patterns: list[str] | None = None,
-    min_count: int = 1,
-    severity: str = "fail",
-) -> tuple[str, dict[str, Any]]:
-    wanted_patterns: list[str] = []
-
-    if pattern:
-        wanted_patterns.append(pattern)
-
-    if patterns:
-        wanted_patterns.extend(patterns)
-
-    if not wanted_patterns:
-        return "FAIL", {"error": "config_missing_pattern"}
-
-    if not isinstance(min_count, int) or min_count < 0:
-        return "FAIL", {
-            "error": "config_invalid_min_count",
-            "min_count": min_count,
-        }
-
-    matched: set[str] = set()
-
-    for pat in wanted_patterns:
-        for match in glob.iglob(
-            pat,
-            root_dir=package_root,
-            recursive=True,
-        ):
-            path = package_root / match
-            if path.is_file():
-                matched.add(Path(match).as_posix())
-
-    all_matches = sorted(matched)
-
-    evidence = {
-        "patterns": wanted_patterns,
-        "min_count": min_count,
-        "match_count": len(all_matches),
-        "matches": all_matches[:MAX_PACKAGE_MATCHES],
-        "matches_truncated": len(all_matches) > MAX_PACKAGE_MATCHES,
-    }
-
-    if len(all_matches) < min_count:
-        return _status_from_severity(severity), evidence
-
-    return "PASS", evidence
-
-
 # ---------------- Markdown writer (deterministic order) ----------------
 
 
@@ -1046,6 +1019,21 @@ def write_markdown(report: dict[str, Any]) -> str:
                     out.append("Matches:")
                     for match in matches:
                         out.append(f"- `{match}`")
+
+            if rr.get("type") == "referenced_artifacts":
+                reference_count = ev.get("reference_count", 0)
+                missing_count = ev.get("missing_count", 0)
+                missing = ev.get("missing", [])
+
+                out.append(f"References checked: {reference_count}")
+                out.append(f"Missing references: {missing_count}")
+
+                if missing:
+                    out.append("Missing artifacts:")
+                    for item in missing:
+                        out.append(f"- Row {item.get('row')}, `{item.get('column')}`")
+                        out.append(f"  - Reference: `{item.get('reference')}`")
+                        out.append(f"  - Resolved: `{item.get('resolved')}`")
 
             if "duplicates" in ev:
                 for d in ev["duplicates"]:

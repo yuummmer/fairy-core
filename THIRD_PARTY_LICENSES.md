@@ -1,25 +1,44 @@
-| Name                      | Version     | License                              | URL                                                            |
-|---------------------------|-------------|--------------------------------------|----------------------------------------------------------------|
-| PyYAML                    | 6.0.3       | MIT License                          | https://pyyaml.org/                                            |
-| attrs                     | 25.4.0      | MIT                                  | https://www.attrs.org/en/stable/changelog.html                 |
-| cfgv                      | 3.4.0       | MIT License                          | https://github.com/asottile/cfgv                               |
-| distlib                   | 0.4.0       | Python Software Foundation License   | https://github.com/pypa/distlib                                |
-| fairy-core                | 0.1.0       | AGPL-3.0-only                        | https://github.com/<you>/fairy-core                            |
-| fairy-core                | 0.1.0       | AGPL-3.0-only                        | https://github.com/<you>/fairy-core                            |
-| filelock                  | 3.20.0      | Unlicense                            | https://github.com/tox-dev/py-filelock                         |
-| identify                  | 2.6.15      | MIT                                  | https://github.com/pre-commit/identify                         |
-| jsonschema                | 4.25.1      | MIT                                  | https://github.com/python-jsonschema/jsonschema                |
-| jsonschema-specifications | 2025.9.1    | MIT                                  | https://github.com/python-jsonschema/jsonschema-specifications |
-| nodeenv                   | 1.9.1       | BSD License                          | https://github.com/ekalinin/nodeenv                            |
-| numpy                     | 2.3.4       | BSD License                          | https://numpy.org                                              |
-| pandas                    | 2.3.3       | BSD License                          | https://pandas.pydata.org                                      |
-| platformdirs              | 4.5.0       | MIT                                  | https://github.com/tox-dev/platformdirs                        |
-| pre_commit                | 4.3.0       | MIT                                  | https://github.com/pre-commit/pre-commit                       |
-| python-dateutil           | 2.9.0.post0 | Apache Software License; BSD License | https://github.com/dateutil/dateutil                           |
-| pytz                      | 2025.2      | MIT License                          | http://pythonhosted.org/pytz                                   |
-| referencing               | 0.37.0      | MIT                                  | https://github.com/python-jsonschema/referencing               |
-| rpds-py                   | 0.28.0      | MIT                                  | https://github.com/crate-py/rpds                               |
-| six                       | 1.17.0      | MIT License                          | https://github.com/benjaminp/six                               |
-| typing_extensions         | 4.15.0      | PSF-2.0                              | https://github.com/python/typing_extensions                    |
-| tzdata                    | 2025.2      | Apache Software License              | https://github.com/python/tzdata                               |
-| virtualenv                | 20.35.4     | MIT                                  | https://github.com/pypa/virtualenv                             |
+# Third-Party Dependency Licenses
+
+FAIRy-core relies on separately licensed Python packages. These dependencies retain their respective licenses and copyright notices.
+
+The following inventory reflects the resolved runtime dependencies in the audited Python 3.12 Linux environment. Actual versions and dependencies may vary by platform and installation date.
+
+## Direct runtime dependencies
+
+| Package | Audited version | License |
+|---|---|---|
+| pandas | 2.3.3 | BSD-3-Clause |
+| PyYAML | 6.0.3 | MIT |
+| python-dateutil | 2.9.0.post0 | Apache-2.0 / BSD dual licensing |
+| jsonschema | 4.25.1 | MIT |
+| pydantic | 2.12.5 | MIT |
+
+## Transitive runtime dependencies
+
+| Package | Audited version | License |
+|---|---|---|
+| annotated-types | 0.7.0 | MIT |
+| attrs | 25.4.0 | MIT |
+| jsonschema-specifications | 2025.9.1 | MIT |
+| numpy | 2.4.0 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
+| pydantic-core | 2.41.5 | MIT |
+| pytz | 2025.2 | MIT |
+| referencing | 0.37.0 | MIT |
+| rpds-py | 0.30.0 | MIT |
+| six | 1.17.0 | MIT |
+| typing-extensions | 4.15.0 | PSF-2.0 |
+| typing-inspection | 0.4.2 | MIT |
+| tzdata | 2025.3 | Apache-2.0 |
+
+## Scope
+
+This inventory documents runtime dependencies for the audited environment.
+
+Development, testing and optional tooling dependencies are not included in this table.
+
+Dependencies are installed separately through Python package management rather than incorporated into FAIRy-core's source code.
+
+Consult each dependency's distributed license files for authoritative licensing terms, copyright notices and attribution requirements.
+
+This inventory does not replace the original dependency licenses.
