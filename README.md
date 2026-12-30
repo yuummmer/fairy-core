@@ -121,6 +121,22 @@ The warning and failure are expected results.
 The generated reports include rulepack and software versions,
 input provenance, and actionable validation findings.
 
+### Custom input delimiters
+
+For a tab-delimited file without a `.tsv` or `.tab` suffix, set its separator explicitly:
+
+```bash
+fairy validate --rulepack rulepack.yml \
+  --inputs manifest=pe-64-manifest --delimiter manifest=tab \
+  --report-json report.json
+```
+
+`--delimiter NAME=tab|comma` can be repeated for different inputs.
+Use `--delimiter default=tab` with a single positional file.
+
+Inputs without an override still use tabs for `.tsv`/`.tab`
+and commas otherwise.
+
 For additional examples and command options, see the
 [CLI documentation](./docs/cli.md).
 ---

@@ -52,8 +52,22 @@ def _parse_inputs(pairs: list[str]) -> dict[str, Path]:
     return inputs
 
 
-def main(argv=None) -> int:
-    p = argparse.ArgumentParser("fairy validate")
+def _parse_delimiters(pairs: list[str], inputs: dict[str, Path]) -> dict[str, str]:
+    separators = {"tab": "\t", "comma": ","}
+    delimiters: dict[str, str] = {}
+    for raw in pairs:
+        name, equals, label = raw.partition("=")
+        if not equals or not name or label not in separators:
+            raise ValueError(f"--delimiter expects name=tab or name=comma, got: {raw}")
+        if name not in inputs:
+            raise ValueError(f"--delimiter refers to unknown input: {name}")
+        if name in delimiters:
+            raise ValueError(f"--delimiter specified more than once for input: {name}")
+        delimiters[name] = separators[label]
+    return delimiters
+
+
+def _add_arguments(p: argparse.ArgumentParser) -> None:
     # Legacy positional input retained (file OR folder)
     p.add_argument("input", nargs="?", help="CSV file or folder containing CSVs (legacy)")
     p.add_argument(
@@ -69,11 +83,26 @@ def main(argv=None) -> int:
         help="Repeatable name=path pairs for multi-input "
         "(e.g., --inputs default=artworks.csv --inputs artists=artists.csv)",
     )
+    p.add_argument(
+        "--delimiter",
+        action="append",
+        default=[],
+        metavar="name=tab|comma",
+        help="Override the separator for one input; repeat for multiple inputs. "
+        "Use default=tab for a single positional file.",
+    )
     p.add_argument("--rulepack", required=True, help="Path to YAML/JSON rulepack")
     p.add_argument("--report-json", help="Write JSON report to this path")
     p.add_argument("--report-md", help="Write Markdown report to this path")
-    args = p.parse_args(argv)
 
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser("fairy validate")
+    _add_arguments(p)
+    return _validate(p.parse_args(argv))
+
+
+def _validate(args: argparse.Namespace) -> int:
     if yaml is None:
         print("ERROR: PyYAML is required (pip install pyyaml)", file=sys.stderr)
         return 2
@@ -187,6 +216,12 @@ def main(argv=None) -> int:
                 print(f"ERROR: input not found: {inp}", file=sys.stderr)
                 return 2
 
+    try:
+        delimiters = _parse_delimiters(args.delimiter, inputs_map)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
     report = run_rulepack(
@@ -195,6 +230,7 @@ def main(argv=None) -> int:
         rp_path,
         now,
         package_root=package_root,
+        delimiters=delimiters,
     )
 
     if args.report_json:
@@ -218,25 +254,8 @@ def add_subparser(subparsers: argparse._SubParsersAction) -> None:
             "Use a single positional INPUT (legacy) or repeat\n--inputs name=path for multi-input."
         ),
     )
-    p.add_argument("input", nargs="?", help="CSV file or folder containing CSVs (legacy)")
-    p.add_argument(
-        "--package-root",
-        help="Explicit package directory for rulepacks with package.rules",
-    )
-    p.add_argument(
-        "--inputs",
-        action="append",
-        default=[],
-        metavar="name=path",
-        help=(
-            "Repeatable name=path pairs (e.g., --inputs default=artworks.csv\n"
-            "--inputs artists=artists.csv)"
-        ),
-    )
-    p.add_argument("--rulepack", required=True, help="Path to YAML/JSON rulepack")
-    p.add_argument("--report-json", help="Write JSON report to this path")
-    p.add_argument("--report-md", help="Write Markdown report to this path")
-    p.set_defaults(func=lambda _ns: main(None))
+    _add_arguments(p)
+    p.set_defaults(func=_validate)
 
 
 if __name__ == "__main__":
