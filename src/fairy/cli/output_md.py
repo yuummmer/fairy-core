@@ -29,6 +29,11 @@ def emit_markdown(md_path: Path, payload: dict) -> None:
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
+def _md_table_cell(text: object) -> str:
+    """Make a value safe for a Markdown table cell: escape pipes, fold newlines."""
+    return str(text).replace("|", "\\|").replace("\r\n", "<br>").replace("\n", "<br>").replace("\r", "<br>")
+
+
 def emit_preflight_markdown(
     md_path: Path,
     report: dict,
@@ -120,7 +125,9 @@ def emit_preflight_markdown(
         else:
             sample_text = "(none)"
 
-        table_lines.append(f"| {level} | {rule} | {count} | {sample_text} |")
+        table_lines.append(
+            f"| {_md_table_cell(level)} | {_md_table_cell(rule)} | {count} | {_md_table_cell(sample_text)} |"
+        )
 
     # Resolved since last run block
     if prior_codes is None:
