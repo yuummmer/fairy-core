@@ -1,15 +1,17 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "FAIRy-core: local-first validator for FAIR research data"
-version: 0.2.0
+version: "0.3.0"
 type: software
 authors:
   - family-names: Slotnick
     given-names: Jennifer
 abstract: >
-  FAIRy-core is the local-first validation engine for FAIRy. It provides a
-  rule-based validator and report generator for research datasets, with
-  support for rulepacks, katas, and repository-aligned checks.
+  FAIRy-core is a local-first validation and packaging engine
+  for research data. It supports requirements-driven validation
+  through versioned rulepacks, cross-dataset checks, structured
+  validation reports, and provenance evidence for reproducible
+  scientific data handoffs.
 license: Apache-2.0
 repository-code: "https://github.com/yuummmer/fairy-core"
 keywords:
@@ -17,3 +19,5 @@ keywords:
   - data validation
   - research software
   - open science
+  - reproducibility
+  - scientific data handoffs
