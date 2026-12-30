@@ -60,6 +60,20 @@ less .tmp/penguins_report.md   # press q to quit
 # (Optional) Open in VS Code if you have it:
 code .tmp/penguins_report.md
 ```
+
+For a tab-delimited file without a `.tsv` or `.tab` suffix, set its separator
+explicitly:
+
+```bash
+fairy validate --rulepack rulepack.yml \
+  --inputs manifest=pe-64-manifest --delimiter manifest=tab \
+  --report-json report.json
+```
+
+`--delimiter NAME=tab|comma` can be repeated for different inputs. Use
+`--delimiter default=tab` with a single positional file. Inputs without an override
+still use tabs for `.tsv`/`.tab` and commas otherwise.
+
 ---
 ## Choose your path
 

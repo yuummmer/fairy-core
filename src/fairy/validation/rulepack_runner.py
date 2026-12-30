@@ -122,13 +122,15 @@ def run_rulepack(
     *,
     params: dict[str, Any] | None = None,
     package_root: Path | None = None,
+    delimiters: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """
     Validate one or more inputs using a rulepack.
 
-    inputs_map: name -> CSV Path
+    inputs_map: name -> table path
       - legacy single-file mode: {"default": <file>}
       - folder/explicit multi:   {"artworks": <path>, "artists": <path>, ...}
+    delimiters: optional name -> separator overrides; other inputs use filename defaults.
     """
     # ---- Read meta from either schema
     rp_id, rp_ver = _extract_meta(rulepack)
@@ -155,8 +157,9 @@ def run_rulepack(
 
     # ---- Load all inputs once (enables cross-table checks)
     frames: dict[str, pd.DataFrame] = {}
+    separators = delimiters or {}
     for name, path in inputs_map.items():
-        frames[name] = _read_table(path)  # delimiter override later via CLI threading
+        frames[name] = _read_table(path, delimiter=separators.get(name))
 
     # ---- Attestation + metadata echo (non-breaking)
     att_inputs = []
