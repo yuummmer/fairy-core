@@ -1,5 +1,5 @@
 <!-- Project badges -->
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Rulepacks: CC0-1.0](https://img.shields.io/badge/Rulepacks-CC0%E2%80%911.0-lightgrey.svg)](rulepacks/examples/LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-informational.svg)](#)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen.svg)](.pre-commit-config.yaml)
@@ -161,7 +161,7 @@ ruff format .
 ### Developer notes
 - Source files use SPDX headers:
 ```python
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2025 Jennifer Slotnick
 ```
 - We package rulepacks as package data:
@@ -193,26 +193,32 @@ decisions/     # Architecture Decision Records (ADRs)
 
 See [Architecture Decision Records](decisions/README.md) for major design decisions and rationale.
 ---
-
 ## License
 
 FAIRy-core uses a mixed licensing model:
 
-- **Core engine code** (`src/fairy/**`):
-  Licensed under **AGPL-3.0-only**. See [`LICENSE`](./LICENSE).
+- **Core engine code** (`src/fairy/**`, excluding rulepacks):
+  Licensed under **Apache-2.0**. See [`LICENSE`](./LICENSE).
+
+- **Demonstration rulepacks** (`demos/rulepacks/**`):
+  Licensed under **CC0-1.0**. See [`demos/rulepacks/LICENSE`](./demos/rulepacks/LICENSE).
+
+- **Future bundled rulepack snapshots**:
+  Will retain their CC0-1.0 license and upstream
+  attribution information when imported.
 
 - **Example/kata rulepacks** (`rulepacks/examples/**`):
   Licensed under **CC0-1.0**. See [`rulepacks/examples/LICENSE`](./rulepacks/examples/LICENSE).
 
-- **Official public rulepacks** (separate repos, e.g. `fairy-rulepacks-geo`):
-  Licensed under **CC0-1.0** (each repo includes its own LICENSE).
+- **Official public rulepacks** (separate repositories, e.g. `fairy-rulepacks-geo`):
+  Licensed under **CC0-1.0** (each repository includes its own LICENSE).
 
 - **Samples and fixtures** (e.g. `samples/**`, `tests/fixtures/**`):
   Licensed under **CC BY-4.0** (documented per folder).
 
-Commercial licensing for FAIRy-core is available for organizations that
-cannot adopt AGPL. See [`COMMERCIAL.md`](./COMMERCIAL.md) or contact
-**hello@datadabra.com**.
+See [`LICENSES.md`](./LICENSES.md) for the licensing map and [`NOTICE`](./NOTICE) for copyright and attribution information.
+
+For commercial inquiries, contact **hello@datadabra.com**.
 
 ---
 

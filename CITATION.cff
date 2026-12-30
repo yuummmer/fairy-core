@@ -10,7 +10,7 @@ abstract: >
   FAIRy-core is the local-first validation engine for FAIRy. It provides a
   rule-based validator and report generator for research datasets, with
   support for rulepacks, katas, and repository-aligned checks.
-license: AGPL-3.0-only
+license: Apache-2.0
 repository-code: "https://github.com/yuummmer/fairy-core"
 keywords:
   - FAIR data

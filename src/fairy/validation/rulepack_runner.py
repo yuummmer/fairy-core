@@ -12,7 +12,9 @@ from urllib.parse import urlsplit
 import pandas as pd
 
 from .package_checks import (
-    MAX_PACKAGE_MATCHES,
+    MAX_PACKAGE_MATCHES as MAX_PACKAGE_MATCHES,
+)
+from .package_checks import (
     check_files_present,
     check_referenced_artifacts,
 )
@@ -972,15 +974,19 @@ def write_markdown(report: dict[str, Any]) -> str:
         f"- PASS: {report.get('summary', {}).get('pass', 0)}",
         f"- WARN: {report.get('summary', {}).get('warn', 0)}",
         f"- FAIL: {report.get('summary', {}).get('fail', 0)}",
-        "",
-        "## Inputs",
     ]
-    for i in att.get("inputs", []):
-        path = i.get("path", "")
-        sh = i.get("sha256", "")
-        rows = i.get("rows", "")
-        bytes_ = i.get("bytes", "")
-        out.append(f"- `{path}` — sha256={sh}, rows={rows}, bytes={bytes_}")
+    inputs = att.get("inputs", []) or []
+    if inputs:
+        out += [
+            "",
+            "## Inputs",
+        ]
+        for i in inputs:
+            path = i.get("path", "")
+            sh = i.get("sha256", "")
+            rows = i.get("rows", "")
+            bytes_ = i.get("bytes", "")
+            out.append(f"- `{path}` — sha256={sh}, rows={rows}, bytes={bytes_}")
 
     out.append("")
     for res in sorted(report.get("resources", []), key=lambda r: r.get("path", "")):
@@ -1051,15 +1057,9 @@ def write_markdown(report: dict[str, Any]) -> str:
                 if missing:
                     out.append("Missing artifacts:")
                     for item in missing:
-                        out.append(
-                            f"- Row {item.get('row')}, `{item.get('column')}`"
-                        )
-                        out.append(
-                            f"  - Reference: `{item.get('reference')}`"
-                        )
-                        out.append(
-                            f"  - Resolved: `{item.get('resolved')}`"
-                        )
+                        out.append(f"- Row {item.get('row')}, `{item.get('column')}`")
+                        out.append(f"  - Reference: `{item.get('reference')}`")
+                        out.append(f"  - Resolved: `{item.get('resolved')}`")
 
             if "duplicates" in ev:
                 for d in ev["duplicates"]:

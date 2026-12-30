@@ -6,21 +6,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.2.3] - 2026-01-22
+## [0.3.0] - 2026-12-26
+
+### Added
+
+- Package-level validation checks for scientific data packages.
+- Referenced artifact validation for files associated with dataset records.
+- Bundle interface, registry and option merging for validation configuration.
+- Darwin Core starter rulepack and evidence-kit example.
+- Developer Certificate of Origin (DCO) 1.1 policy for new contributions.
+- Explicit CC0-1.0 licensing information for demonstration rulepacks.
 
 ### Changed
-- Clarify CLI roles: `validate` = engine/CI mode, `preflight` = operator mode, `run` = compat/deprecated
-- `fairy preflight --help` now lists available profiles (geo, generic, spellbook) with examples
-- Updated CLI help text and documentation to reflect mental model (validate = checks; preflight = checks + outputs + guidance)
-- ADR-0005 marked as Accepted; preflight profiles + handoff output directory implementation complete
+
+- Relicensed FAIRy-core from AGPL-3.0-only to Apache-2.0 to facilitate scientific adoption, integration, collaboration and reuse.
+- Updated repository licensing documentation, citation metadata, source license headers and contribution guidelines.
+- Clarified the separate licensing of core code, rulepacks, samples and fixtures.
+- Updated the third-party dependency licensing inventory.
+- Improved inclusion of licensing documentation in Python distribution artifacts.
+- Refactored package validation checks into a dedicated module.
+- Improved missing-column error messages with available columns and YAML list formatting guidance.
+- Expanded CLI documentation and linked integration examples.
+- Clarified FAIRy's mission, intended users and AI-assisted contribution guidelines.
+
+### Fixed
+
+- Removed outdated commercial licensing references and corrected rulepack licensing paths.
+- Applied formatting and lint corrections while preserving existing validation behavior and import compatibility.
+
+### Licensing notes
+
+- Previously distributed AGPL-licensed releases retain their original licensing terms.
+- Public rulepacks continue to use CC0-1.0.
+- Samples and fixtures retain their applicable licenses.
+- Third-party materials retain their original licensing and attribution requirements.
 
 ## [0.2.2] - 2025-12-26
 
 ### Added
-- Auto-detect TSV delimiter when loading inputs
+- Package-level validation checks for scientific data packages.
+- Referenced artifact validation for files associated with dataset records.
+- Bundle interface, registry and option merging for validation configuration.
+- Darwin Core starter rulepack and evidence-kit example.
 
 ### Changed
-- Updated `.gitignore` to ignore local scratch outputs
+- Refactored package validation checks into a dedicated module.
+- Improved missing-column error messages with available
+  columns and YAML list formatting guidance.
+- Expanded CLI documentation and linked integration examples.
+- Clarified FAIRy's mission, intended users and AI-assisted
+  contribution guidelines.
 
 ## [0.2.1] - 2025-12-22
 
