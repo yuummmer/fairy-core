@@ -89,6 +89,7 @@ fairy validate \
 
 - `--rulepack` (required): Path to YAML or JSON rulepack file
 - `--inputs name=path` (repeatable): Named input tables for multi-input validation
+- `--dataset-identifier IDENTIFIER` (repeatable): Optional dataset identifier (e.g., DOI or accession) to include in JSON (`metadata.dataset_identifiers`) and Markdown (`## Dataset Identifiers`) reports
 - `--report-json`: Path to write JSON report
 - `--report-md`: Path to write Markdown report
 
@@ -220,6 +221,8 @@ This command only validates the rulepack structure; it does not run validation o
 fairy validate \
   --rulepack demos/rulepacks/penguins.yml \
   --inputs default=tests/fixtures/penguins_small.csv \
+  --dataset-identifier "GSE250346" \
+  --dataset-identifier "GSM8505451" \
   --report-json out/penguins-report.json \
   --report-md out/penguins-report.md
 ```

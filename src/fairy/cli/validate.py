@@ -67,6 +67,17 @@ def _parse_delimiters(pairs: list[str], inputs: dict[str, Path]) -> dict[str, st
     return delimiters
 
 
+def _parse_dataset_identifiers(raw_identifiers: list[str]) -> list[str]:
+    """Validate and trim --dataset-identifier values, preserving order and duplicates."""
+    identifiers: list[str] = []
+    for raw in raw_identifiers:
+        cleaned = raw.strip()
+        if not cleaned:
+            raise ValueError("--dataset-identifier cannot be empty or whitespace-only")
+        identifiers.append(cleaned)
+    return identifiers
+
+
 def _add_arguments(p: argparse.ArgumentParser) -> None:
     # Legacy positional input retained (file OR folder)
     p.add_argument("input", nargs="?", help="CSV file or folder containing CSVs (legacy)")
@@ -90,6 +101,14 @@ def _add_arguments(p: argparse.ArgumentParser) -> None:
         metavar="name=tab|comma",
         help="Override the separator for one input; repeat for multiple inputs. "
         "Use default=tab for a single positional file.",
+    )
+    p.add_argument(
+        "--dataset-identifier",
+        action="append",
+        default=[],
+        metavar="IDENTIFIER",
+        help="Optional dataset identifier (e.g., DOI or accession) to include in reports; "
+        "repeat for multiple identifiers.",
     )
     p.add_argument("--rulepack", required=True, help="Path to YAML/JSON rulepack")
     p.add_argument("--report-json", help="Write JSON report to this path")
@@ -218,6 +237,7 @@ def _validate(args: argparse.Namespace) -> int:
 
     try:
         delimiters = _parse_delimiters(args.delimiter, inputs_map)
+        dataset_identifiers = _parse_dataset_identifiers(args.dataset_identifier)
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
@@ -231,6 +251,7 @@ def _validate(args: argparse.Namespace) -> int:
         now,
         package_root=package_root,
         delimiters=delimiters,
+        dataset_identifiers=dataset_identifiers,
     )
 
     if args.report_json:

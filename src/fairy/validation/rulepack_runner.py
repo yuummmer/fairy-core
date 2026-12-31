@@ -123,6 +123,7 @@ def run_rulepack(
     params: dict[str, Any] | None = None,
     package_root: Path | None = None,
     delimiters: dict[str, str] | None = None,
+    dataset_identifiers: list[str] | None = None,
 ) -> dict[str, Any]:
     """
     Validate one or more inputs using a rulepack.
@@ -182,6 +183,20 @@ def run_rulepack(
     except md.PackageNotFoundError:
         core_version = "unknown"
 
+    cleaned_identifiers: list[str] = []
+    if dataset_identifiers:
+        for raw_id in dataset_identifiers:
+            cleaned = str(raw_id).strip()
+            if not cleaned:
+                raise ValueError(
+                    "dataset_identifiers cannot contain empty or whitespace-only values"
+                )
+            cleaned_identifiers.append(cleaned)
+
+    metadata: dict[str, Any] = {"inputs": {k: str(v) for k, v in inputs_map.items()}}
+    if cleaned_identifiers:
+        metadata["dataset_identifiers"] = cleaned_identifiers
+
     rulepack_obj = {"id": rp_id, "version": rp_ver, "path": str(rp_path)}
 
     report: dict[str, Any] = {
@@ -197,7 +212,7 @@ def run_rulepack(
             "rulepack_source_path": str(rp_path),
         },
         # New but non-breaking echo of provided inputs
-        "metadata": {"inputs": {k: str(v) for k, v in inputs_map.items()}},
+        "metadata": metadata,
         "summary": {"pass": 0, "warn": 0, "fail": 0},
         "resources": [],
     }
@@ -990,6 +1005,15 @@ def write_markdown(report: dict[str, Any]) -> str:
             rows = i.get("rows", "")
             bytes_ = i.get("bytes", "")
             out.append(f"- `{path}` — sha256={sh}, rows={rows}, bytes={bytes_}")
+
+    dataset_identifiers = (report.get("metadata") or {}).get("dataset_identifiers") or []
+    if dataset_identifiers:
+        out += [
+            "",
+            "## Dataset Identifiers",
+        ]
+        for identifier in dataset_identifiers:
+            out.append(f"- {_markdown_identifier(identifier)}")
 
     out.append("")
     for res in sorted(report.get("resources", []), key=lambda r: r.get("path", "")):

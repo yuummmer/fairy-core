@@ -137,6 +137,20 @@ Use `--delimiter default=tab` with a single positional file.
 Inputs without an override still use tabs for `.tsv`/`.tab`
 and commas otherwise.
 
+### Dataset identifiers
+
+Include optional dataset identifiers (such as DOIs or repository accessions) in generated JSON and Markdown validation reports with repeatable `--dataset-identifier`:
+
+```bash
+fairy validate \
+  --rulepack rulepacks/examples/penguins/rulepack.yml \
+  --inputs default=tests/fixtures/penguins_small.csv \
+  --dataset-identifier "GSE250346" \
+  --dataset-identifier "GSM8505451" \
+  --report-json .tmp/penguins_report.json \
+  --report-md .tmp/penguins_report.md
+```
+
 For additional examples and command options, see the
 [CLI documentation](./docs/cli.md).
 ---

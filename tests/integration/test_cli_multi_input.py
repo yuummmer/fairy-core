@@ -117,3 +117,122 @@ def test_validate_rejects_invalid_delimiter(tmp_path, overrides, message):
 
     assert r.returncode == 2
     assert message in r.stderr
+
+
+def test_validate_single_dataset_identifier(tmp_path):
+    out_json = tmp_path / "report.json"
+    out_md = tmp_path / "report.md"
+
+    r = _run(
+        "validate",
+        "--rulepack",
+        "rulepacks/examples/penguins/rulepack.yml",
+        "--inputs",
+        "default=tests/fixtures/penguins_small.csv",
+        "--dataset-identifier",
+        "GSE250346",
+        "--report-json",
+        str(out_json),
+        "--report-md",
+        str(out_md),
+    )
+
+    assert r.returncode == 1
+    data = json.loads(out_json.read_text(encoding="utf-8"))
+    assert data["metadata"]["dataset_identifiers"] == ["GSE250346"]
+    assert "default" in data["metadata"]["inputs"]
+
+    md = out_md.read_text(encoding="utf-8")
+    assert "## Dataset Identifiers\n- `GSE250346`" in md
+
+
+def test_validate_multiple_dataset_identifiers_preserve_order_duplicates_and_trimming(tmp_path):
+    out_json = tmp_path / "report.json"
+    out_md = tmp_path / "report.md"
+
+    r = _run(
+        "validate",
+        "--rulepack",
+        "tests/fixtures/art-collections/rulepack.yaml",
+        "--inputs",
+        "artworks=tests/fixtures/art-collections/artworks_pass.csv",
+        "--inputs",
+        "artists=tests/fixtures/art-collections/artists.csv",
+        "--dataset-identifier",
+        "  GSE250346  ",
+        "--dataset-identifier",
+        "doi:10.1234/my dataset",
+        "--dataset-identifier",
+        "GSE250346",
+        "--dataset-identifier",
+        "id`with`ticks\nand\rnewlines",
+        "--report-json",
+        str(out_json),
+        "--report-md",
+        str(out_md),
+    )
+
+    assert r.returncode == 0, r.stderr
+    data = json.loads(out_json.read_text(encoding="utf-8"))
+    assert data["metadata"]["dataset_identifiers"] == [
+        "GSE250346",
+        "doi:10.1234/my dataset",
+        "GSE250346",
+        "id`with`ticks\nand\rnewlines",
+    ]
+    assert set(data["metadata"]["inputs"].keys()) == {"artworks", "artists"}
+    assert len(data["attestation"]["inputs"]) == 2
+    assert all(item["sha256"] for item in data["attestation"]["inputs"])
+    assert data["attestation"]["rulepack"]["id"]
+
+    md = out_md.read_text(encoding="utf-8")
+    inputs_idx = md.index("## Inputs")
+    ids_idx = md.index("## Dataset Identifiers")
+    findings_idx = md.index("## Findings for ")
+    assert inputs_idx < ids_idx < findings_idx
+    assert "- `GSE250346`" in md
+    assert "- `doi:10.1234/my dataset`" in md
+    assert "- `` id`with`ticks\\nand\\rnewlines ``" in md
+
+
+def test_validate_without_dataset_identifiers_omits_field_and_section(tmp_path):
+    out_json = tmp_path / "report.json"
+    out_md = tmp_path / "report.md"
+
+    r = _run(
+        "validate",
+        "--rulepack",
+        "tests/fixtures/art-collections/rulepack.yaml",
+        "--inputs",
+        "artworks=tests/fixtures/art-collections/artworks_pass.csv",
+        "--inputs",
+        "artists=tests/fixtures/art-collections/artists.csv",
+        "--report-json",
+        str(out_json),
+        "--report-md",
+        str(out_md),
+    )
+
+    assert r.returncode == 0, r.stderr
+    data = json.loads(out_json.read_text(encoding="utf-8"))
+    assert "dataset_identifiers" not in data["metadata"]
+    md = out_md.read_text(encoding="utf-8")
+    assert "## Dataset Identifiers" not in md
+
+
+@pytest.mark.parametrize("bad_identifier", ["", "   ", "\t\n"])
+def test_validate_rejects_empty_dataset_identifier(tmp_path, bad_identifier):
+    r = _run(
+        "validate",
+        "--rulepack",
+        "tests/fixtures/art-collections/rulepack.yaml",
+        "--inputs",
+        "artworks=tests/fixtures/art-collections/artworks_pass.csv",
+        "--inputs",
+        "artists=tests/fixtures/art-collections/artists.csv",
+        "--dataset-identifier",
+        bad_identifier,
+    )
+
+    assert r.returncode == 2
+    assert "--dataset-identifier cannot be empty or whitespace-only" in r.stderr
