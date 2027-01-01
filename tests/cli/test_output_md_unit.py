@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from fairy.cli.output_md import emit_markdown, emit_preflight_markdown
@@ -46,3 +47,38 @@ def test_emit_preflight_markdown_creates_file(tmp_path: Path):
     txt = md.read_text(encoding="utf-8")
     assert "FAIRy Preflight Report" in txt
     assert "submission_ready" in txt
+
+
+def test_preflight_markdown_table_row_survives_pipes_and_newlines(tmp_path: Path):
+    md = tmp_path / "preflight.md"
+    report = {
+        "schema_version": "1.0.0",
+        "generated_at": "2025-01-01T00:00:00Z",
+        "dataset_id": "sha256:" + "0" * 64,
+        "metadata": {
+            "inputs": {"samples": {}, "files": {}},
+            "rulepack": {"id": "demo", "version": "0.0.1"},
+        },
+        "summary": {"by_level": {"pass": 0, "warn": 0, "fail": 1}, "by_rule": {}},
+        "results": [
+            {
+                "rule": "R1",
+                "level": "fail",
+                "count": 1,
+                "samples": [
+                    {
+                        "row": 2,
+                        "column": "a|b\nc",
+                        "value": "x|y\nz|`w`",
+                        "message": "bad `value`",
+                    }
+                ],
+            }
+        ],
+    }
+    emit_preflight_markdown(md, report, resolved_codes=[], prior_codes=None)
+    lines = md.read_text(encoding="utf-8").splitlines()
+    row = next(line for line in lines if line.startswith("| fail | R1 |"))
+    # Split on unescaped pipes only: a table row must have exactly 4 cells.
+    cells = re.split(r"(?<!\\)\|", row.strip())[1:-1]
+    assert row.endswith("|") and len(cells) == 4, f"table row has {len(cells)} cells: {row!r}"
