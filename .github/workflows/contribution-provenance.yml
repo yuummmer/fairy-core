@@ -1,0 +1,113 @@
+name: Contribution provenance
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  contribution-provenance:
+    name: Contribution provenance
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check contributor identities
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          import sys
+
+          def git(*args, input=None):
+              return subprocess.check_output(
+                  ["git", *args],
+                  input=input,
+                  text=True
+              )
+
+          def placeholder(name, email):
+              name = name.strip().casefold()
+              domain = email.strip().casefold().rpartition("@")[2]
+
+              return (
+                  name in {"", "bot", "unknown", "anonymous"}
+                  or name.endswith("[bot]")
+                  or not domain
+                  or domain in {
+                      "example.com",
+                      "example.org",
+                      "example.net",
+                      "localhost"
+                  }
+                  or domain.endswith(".invalid")
+              )
+
+          base = os.environ["BASE_SHA"]
+          head = os.environ["HEAD_SHA"]
+
+          commits = git(
+              "rev-list", f"{base}..{head}"
+          ).splitlines()
+
+          errors = []
+
+          for sha in commits:
+              name, email, message = git(
+                  "show", "-s",
+                  "--format=%an%x00%ae%x00%B",
+                  sha
+              ).split("\x00", 2)
+
+              if placeholder(name, email):
+                  errors.append(
+                      f"{sha[:7]}: Placeholder or bot author identity."
+                  )
+                  continue
+
+              trailers = git(
+                  "interpret-trailers",
+                  "--parse",
+                  input=message
+              )
+
+              signoffs = re.findall(
+                  r"^Signed-off-by:\s*(.+?)\s*<([^<>\s]+)>$",
+                  trailers,
+                  re.MULTILINE | re.IGNORECASE
+              )
+
+              valid = any(
+                  signer_email.casefold() == email.casefold()
+                  and not placeholder(signer_name, signer_email)
+                  for signer_name, signer_email in signoffs
+              )
+
+              if not valid:
+                  errors.append(
+                      f"{sha[:7]}: Missing acceptable author sign-off."
+                  )
+
+          if errors:
+              for error in errors:
+                  print(error)
+
+              print(
+                  "See CONTRIBUTING.md for contribution "
+                  "provenance requirements."
+              )
+              sys.exit(1)
+
+          print("Contribution provenance check passed.")
+          PY
